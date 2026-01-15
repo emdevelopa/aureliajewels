@@ -25,6 +25,7 @@ const ApplicationForm: React.FC = () => {
   const [contentRights, setContentRights] = useState(false);
   const [confirmAccuracy, setConfirmAccuracy] = useState(false);
   const [signature, setSignature] = useState<string | null>(null);
+  const [signatureDate, setSignatureDate] = useState(new Date().toISOString().split('T')[0]);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [files, setFiles] = useState<{
     idFront: File | null;
@@ -47,11 +48,6 @@ const ApplicationForm: React.FC = () => {
     // Form submission logic would go here
   };
 
-  const currentDate = new Date().toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
 
   if (isSubmitted) {
     return (
@@ -333,10 +329,14 @@ const ApplicationForm: React.FC = () => {
             <div className="space-y-5">
               <SignaturePad onSignatureChange={setSignature} />
               
-              <div className="flex items-center justify-between p-4 bg-secondary/30 rounded-xl">
-                <span className="text-sm text-muted-foreground">Date:</span>
-                <span className="text-sm font-medium text-foreground">{currentDate}</span>
-              </div>
+              <FormInput
+                label="Date"
+                name="signatureDate"
+                type="date"
+                required
+                value={signatureDate}
+                onChange={(e) => setSignatureDate(e.target.value)}
+              />
               
               <label className="flex items-start gap-3 cursor-pointer group">
                 <div className="relative mt-0.5">
