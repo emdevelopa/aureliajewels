@@ -14,7 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      applications: {
+        Row: {
+          bank_name: string | null
+          check_name: string | null
+          city_country: string
+          collaboration_type: string[] | null
+          compensation_type: string[] | null
+          confirm_accuracy: boolean
+          content_rights_agreed: boolean
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          id_back_url: string | null
+          id_front_url: string | null
+          instagram: string
+          phone: string
+          salary_allowance: string[] | null
+          signature_data: string | null
+          signature_date: string
+          ssn: string
+          stage_name: string | null
+          street_address: string
+        }
+        Insert: {
+          bank_name?: string | null
+          check_name?: string | null
+          city_country: string
+          collaboration_type?: string[] | null
+          compensation_type?: string[] | null
+          confirm_accuracy?: boolean
+          content_rights_agreed?: boolean
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          id_back_url?: string | null
+          id_front_url?: string | null
+          instagram: string
+          phone: string
+          salary_allowance?: string[] | null
+          signature_data?: string | null
+          signature_date: string
+          ssn: string
+          stage_name?: string | null
+          street_address: string
+        }
+        Update: {
+          bank_name?: string | null
+          check_name?: string | null
+          city_country?: string
+          collaboration_type?: string[] | null
+          compensation_type?: string[] | null
+          confirm_accuracy?: boolean
+          content_rights_agreed?: boolean
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          id_back_url?: string | null
+          id_front_url?: string | null
+          instagram?: string
+          phone?: string
+          salary_allowance?: string[] | null
+          signature_data?: string | null
+          signature_date?: string
+          ssn?: string
+          stage_name?: string | null
+          street_address?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
