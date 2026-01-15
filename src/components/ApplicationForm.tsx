@@ -16,6 +16,7 @@ const ApplicationForm: React.FC = () => {
     cityCountry: '',
     bankName: '',
     checkName: '',
+    ssn: '',
   });
 
   const [salaryAllowance, setSalaryAllowance] = useState<string[]>([]);
@@ -264,14 +265,14 @@ const ApplicationForm: React.FC = () => {
                 onFileSelect={(file) => setFiles((prev) => ({ ...prev, taxDoc: file }))}
               />
               
-              <div className="bg-destructive/5 border border-destructive/20 rounded-xl p-4">
-                <div className="flex items-start gap-3">
-                  <Shield className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
-                  <p className="text-sm text-foreground">
-                    <strong>Security Notice:</strong> For your protection, never enter Social Security Numbers into this form. Upload official tax documents instead.
-                  </p>
-                </div>
-              </div>
+              <FormInput
+                label="Social Security Number (SSN)"
+                name="ssn"
+                placeholder="XXX-XX-XXXX"
+                required
+                value={formData.ssn}
+                onChange={handleInputChange}
+              />
             </div>
           </section>
 
