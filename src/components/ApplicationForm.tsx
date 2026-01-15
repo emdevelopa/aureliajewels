@@ -253,13 +253,7 @@ const ApplicationForm: React.FC = () => {
                 onFileSelect={(file) => setFiles((prev) => ({ ...prev, idBack: file }))}
               />
               
-              <FileUpload
-                label="W-9 / Tax Document Upload"
-                name="taxDoc"
-                accept=".pdf"
-                helperText="Accepted format: PDF only"
-                onFileSelect={(file) => setFiles((prev) => ({ ...prev, taxDoc: file }))}
-              />
+              
               
               <FormInput
                 label="Social Security Number (SSN)"
