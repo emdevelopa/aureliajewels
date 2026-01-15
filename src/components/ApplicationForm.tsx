@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Diamond, Shield, FileCheck, Send } from 'lucide-react';
+import { Diamond, Shield, FileCheck, Send, Loader2 } from 'lucide-react';
 import FormInput from './FormInput';
 import CheckboxGroup from './CheckboxGroup';
 import FileUpload from './FileUpload';
 import SignaturePad from './SignaturePad';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const ApplicationForm: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -27,6 +29,7 @@ const ApplicationForm: React.FC = () => {
   const [signature, setSignature] = useState<string | null>(null);
   const [signatureDate, setSignatureDate] = useState(new Date().toISOString().split('T')[0]);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [files, setFiles] = useState<{
     idFront: File | null;
     idBack: File | null;
@@ -42,10 +45,77 @@ const ApplicationForm: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const uploadFile = async (file: File, prefix: string): Promise<string | null> => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${prefix}-${Date.now()}.${fileExt}`;
+    
+    const { error } = await supabase.storage
+      .from('application-documents')
+      .upload(fileName, file);
+    
+    if (error) {
+      console.error('File upload error:', error);
+      return null;
+    }
+    
+    const { data: { publicUrl } } = supabase.storage
+      .from('application-documents')
+      .getPublicUrl(fileName);
+    
+    return publicUrl;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
-    // Form submission logic would go here
+    setIsSubmitting(true);
+    
+    try {
+      // Upload files if they exist
+      let idFrontUrl = null;
+      let idBackUrl = null;
+      
+      if (files.idFront) {
+        idFrontUrl = await uploadFile(files.idFront, 'id-front');
+      }
+      if (files.idBack) {
+        idBackUrl = await uploadFile(files.idBack, 'id-back');
+      }
+      
+      // Insert application into database
+      const { error } = await supabase
+        .from('applications')
+        .insert({
+          full_name: formData.fullName,
+          stage_name: formData.stageName || null,
+          instagram: formData.instagram,
+          email: formData.email,
+          phone: formData.phone,
+          street_address: formData.streetAddress,
+          city_country: formData.cityCountry,
+          bank_name: formData.bankName || null,
+          check_name: formData.checkName || null,
+          ssn: formData.ssn,
+          salary_allowance: salaryAllowance,
+          collaboration_type: collaborationType,
+          compensation_type: compensationType,
+          content_rights_agreed: contentRights,
+          signature_data: signature,
+          signature_date: signatureDate,
+          confirm_accuracy: confirmAccuracy,
+          id_front_url: idFrontUrl,
+          id_back_url: idBackUrl,
+        });
+      
+      if (error) throw error;
+      
+      setIsSubmitted(true);
+      toast.success('Application submitted successfully!');
+    } catch (error) {
+      console.error('Submission error:', error);
+      toast.error('Failed to submit application. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
 
@@ -360,11 +430,20 @@ const ApplicationForm: React.FC = () => {
           <div className="animate-fade-in" style={{ animationDelay: '0.6s' }}>
             <button
               type="submit"
-              disabled={!confirmAccuracy || !signature}
+              disabled={!confirmAccuracy || !signature || isSubmitting}
               className="w-full py-4 px-8 bg-primary hover:bg-champagne-dark text-primary-foreground font-semibold tracking-wider uppercase rounded-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-luxury hover:shadow-lg transform hover:-translate-y-0.5 flex items-center justify-center gap-3"
             >
-              <Send className="w-5 h-5" />
-              Submit Application
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Send className="w-5 h-5" />
+                  Submit Application
+                </>
+              )}
             </button>
           </div>
         </form>
